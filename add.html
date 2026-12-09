@@ -28,11 +28,12 @@
     <section>
         <h2>Форма нового запису</h2>
 
-        <form action="/add" method="post">
+        <form action="/add" method="post" novalidate>
 
             <p>
                 <label for="name">Назва дистрибутива:</label><br>
                 <input type="text" id="name" name="name" maxlength="50" required>
+                <span id="name-error"></span>
             </p>
 
             <p>
@@ -45,16 +46,19 @@
                     <option value="Arch">Arch</option>
                     <option value="Nix">Nix</option>
                 </select>
+                <span id="family-error"></span>
             </p>
 
             <p>
                 <label for="package_manager">Пакетний менеджер:</label><br>
                 <input type="text" id="package_manager" name="package_manager" maxlength="30" required>
+                <span id="package_manager-error"></span>
             </p>
 
             <p>
                 <label for="release_year">Рік першого випуску:</label><br>
                 <input type="number" id="release_year" name="release_year" min="1991" max="2100" required >
+                <span id="release_year-error"></span>
             </p>
 
             <p>
@@ -72,7 +76,7 @@
                 <input type="tel" id="phone" name="phone" maxlength="20">
             </p>
 
-            <fieldset>
+            <fieldset id="stability-field"> 
                 <legend>Тип релізу:</legend>
 
                 <p>
@@ -84,11 +88,13 @@
                     <input type="radio" id="rolling" name="stability" value="Rolling Release">
                     <label for="rolling">Rolling Release</label>
                 </p>
+                <span id="stability-error"></span>
             </fieldset>
 
             <p>
                 <label for="desktop">Робоче середовище:</label><br>
                 <input type="text" id="desktop" name="desktop" maxlength="50" required>
+                <span id="desktop-error"></span>
             </p>
 
             <p>
@@ -99,6 +105,7 @@
             <p>
                 <label for="description">Опис дистрибутива:</label><br>
                 <textarea id="description" name="description" rows="6" cols="50" maxlength="500" required></textarea>
+                <span id="description-error"></span>
             </p>
 
             <p>
@@ -106,9 +113,16 @@
             </p>
 
         </form>
+        <p id="success-message" aria-live="polite"></p>
     </section>
-
+    
+    <section class="cards">
+        <h2>Каталог дистрибутивів</h2>
+        <div id="catalog-grid"></div>
+    </section>
 </main>
+
+<script type="module" src="js/form.js"></script>
 
 </body>
 </html>
