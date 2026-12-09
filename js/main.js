@@ -117,7 +117,6 @@ async function loadCatalog() {
     items = await loadDevices(currentController.signal);
     hasLoaded = true;
     renderCategories();
-
     if (items.length === 0) {
       renderEmpty(catalogGrid, "Каталог поки не містить дистрибутивів.");
       counter.textContent = "Знайдено: 0 з 0";
