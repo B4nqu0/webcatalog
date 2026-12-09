@@ -1,50 +1,117 @@
 import { items } from "./data.js";
 
+// lab 7
 import {
-  filterByCategory,
-  filterByRange,
-  search,
-  sortBy,
   getCategories,
-  countByCategory,
-  findById,
-  applyFilters,
-  getStats,
-  filterByStability,
-  // Завдання підвищеної складності
-  sortByMultiple,
-  validateItem
+  applyFilters
 } from "./catalog.js";
 
-console.log("Усі дистрибутиви:", items);
+import {
+  renderCards,
+  renderEmpty
+} from "./render.js";
 
-console.log("Фільтр за сімейством:", filterByCategory(items, "Debian"));
+const searchInput = document.querySelector("#search");
+const categorySelect = document.querySelector("#category");
+const sortSelect = document.querySelector("#sort");
+const directionSelect = document.querySelector("#direction");
+const resetButton = document.querySelector("#reset");
 
-console.log("Фільтр за роком:", filterByRange(items, "release_year", 2000, 2010));
+const catalogGrid = document.querySelector("#catalog-grid");
+const counter = document.querySelector("#counter");
 
-console.log("Пошук:", search(items, "linux"));
-
-console.log("Сортування:", sortBy(items, "name"));
-
-console.log("Сімейства:", getCategories(items));
-
-console.log("Кількість за сімействами:", countByCategory(items));
-
-console.log("Пошук за назвою:", findById(items, "Ubuntu"));
-
-console.log("Комбіновані фільтри:", applyFilters(items, {
-  family: "Debian",
-  sort: "release_year",
+let state = {
+  family: "",
+  query: "",
+  sort: "name",
   direction: "asc"
-}));
+};
 
-console.log("Статистика:", getStats(items));
+let searchTimer;
 
-console.log("Фільтр за стабільністю:", filterByStability(items, "LTS"));
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
 
-// Завдання підвищеної складності
-console.log("Сортування за кількома полями:", sortByMultiple(items));
-
-items.forEach(item => {
-  console.log(item.name, validateItem(item));
+  searchTimer = setTimeout(() => {
+    state.query = searchInput.value;
+    update();
+  }, 300);
 });
+
+getCategories(items).forEach(category => {
+  const option = document.createElement("option");
+  option.value = category;
+  option.textContent = category;
+  categorySelect.append(option);
+});
+
+categorySelect.addEventListener("change", () => {
+  state.family = categorySelect.value;
+  update();
+});
+
+sortSelect.addEventListener("change", () => {
+  state.sort = sortSelect.value;
+  update();
+});
+
+directionSelect.addEventListener("change", () => {
+  state.direction = directionSelect.value;
+  update();
+});
+
+resetButton.addEventListener("click", () => {
+  searchInput.value = "";
+  categorySelect.value = "";
+  sortSelect.value = "name";
+  directionSelect.value = "asc";
+
+  state = {
+    family: "",
+    query: "",
+    sort: "name",
+    direction: "asc"
+  };
+
+  update();
+});
+
+// lab 6
+// import {
+//   filterByCategory,
+//   filterByRange,
+//   search,
+//   sortBy,
+//   getCategories,
+//   countByCategory,
+//   findById,
+//   applyFilters,
+//   getStats,
+//   filterByStability,
+// } from "./catalog.js";
+
+// console.log("Усі дистрибутиви:", items);
+
+// console.log("Фільтр за сімейством:", filterByCategory(items, "Debian"));
+
+// console.log("Фільтр за роком:", filterByRange(items, "release_year", 2000, 2010));
+
+// console.log("Пошук:", search(items, "linux"));
+
+// console.log("Сортування:", sortBy(items, "name"));
+
+// console.log("Сімейства:", getCategories(items));
+
+// console.log("Кількість за сімействами:", countByCategory(items));
+
+// console.log("Пошук за назвою:", findById(items, "Ubuntu"));
+
+// console.log("Комбіновані фільтри:", applyFilters(items, {
+//   family: "Debian",
+//   sort: "release_year",
+//   direction: "asc"
+// }));
+
+// console.log("Статистика:", getStats(items));
+
+// console.log("Фільтр за стабільністю:", filterByStability(items, "LTS"));
