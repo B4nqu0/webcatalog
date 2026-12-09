@@ -80,6 +80,7 @@ export function createCard(item, favorites = []) {
 
 export function renderCards(list, container, favorites = []) {
   container.replaceChildren();
+  container.setAttribute("aria-busy", "false");
 
   list.forEach(item => {
     const card = createCard(item, favorites);
@@ -89,7 +90,8 @@ export function renderCards(list, container, favorites = []) {
 
 export function renderEmpty(container, message) {
   container.replaceChildren();
-
+  container.setAttribute("aria-busy", "false");
+  
   const text = document.createElement("p");
   text.textContent = message;
 
@@ -98,8 +100,10 @@ export function renderEmpty(container, message) {
 
 export function renderError(container, message, onRetry) {
   container.replaceChildren();
+  container.setAttribute("aria-busy", "false");
 
   const text = document.createElement("p");
+  text.setAttribute("role", "alert");
   text.textContent = message;
 
   const button = document.createElement("button");
@@ -109,4 +113,14 @@ export function renderError(container, message, onRetry) {
   button.addEventListener("click", onRetry);
 
   container.append(text, button);
+}
+
+export function renderLoading(container) {
+  container.setAttribute("aria-busy", "true");
+  container.replaceChildren();
+
+  const text = document.createElement("p");
+  text.textContent = "Завантаження каталогу...";
+
+  container.append(text);
 }
