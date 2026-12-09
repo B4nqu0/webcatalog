@@ -76,6 +76,16 @@ resetButton.addEventListener("click", () => {
   update();
 });
 
+function update() {
+  const list = applyFilters(items, state);
+  if (list.length === 0) {
+    renderEmpty(catalogGrid, "Нічого не знайдено за цим запитом");
+  } else {
+    renderCards(list, catalogGrid);
+  }
+  counter.textContent = `Знайдено: ${list.length} з ${items.length}`;
+}
+
 // lab 6
 // import {
 //   filterByCategory,
