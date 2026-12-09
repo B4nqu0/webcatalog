@@ -1,6 +1,5 @@
-import { items } from "./data.js";
+import { loadDevices } from "./api.js";
 
-// lab 7
 import {
   getCategories,
   applyFilters
@@ -8,7 +7,9 @@ import {
 
 import {
   renderCards,
-  renderEmpty
+  renderEmpty,
+  renderLoading,
+  renderError
 } from "./render.js";
 
 const searchInput = document.querySelector("#search");
@@ -19,6 +20,21 @@ const resetButton = document.querySelector("#reset");
 
 const catalogGrid = document.querySelector("#catalog-grid");
 const counter = document.querySelector("#counter");
+let items = [];
+let hasLoaded = false;
+let controller;
+let timeoutId;
+
+function renderCategories() {
+  categorySelect.replaceChildren(categorySelect.options[0]);
+
+  getCategories(items).forEach(category => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categorySelect.append(option);
+  });
+}
 
 let state = {
   family: "",
@@ -36,13 +52,6 @@ searchInput.addEventListener("input", () => {
     state.query = searchInput.value;
     update();
   }, 300);
-});
-
-getCategories(items).forEach(category => {
-  const option = document.createElement("option");
-  option.value = category;
-  option.textContent = category;
-  categorySelect.append(option);
 });
 
 categorySelect.addEventListener("change", () => {
@@ -77,6 +86,9 @@ resetButton.addEventListener("click", () => {
 });
 
 function update() {
+  if (!hasLoaded) {
+    return;
+  }
   const list = applyFilters(items, state);
   if (list.length === 0) {
     renderEmpty(catalogGrid, "Нічого не знайдено за цим запитом");
@@ -84,6 +96,49 @@ function update() {
     renderCards(list, catalogGrid, favorites);
   }
   counter.textContent = `Знайдено: ${list.length} з ${items.length}`;
+}
+
+async function loadCatalog() {
+  clearTimeout(timeoutId);
+  if (controller) {
+    controller.abort();
+  }
+  controller = new AbortController();
+  let timedOut = false;
+  const currentController = controller;
+  const currentTimeoutId = setTimeout(() => {
+    timedOut = true;
+    currentController.abort();
+  }, 10000);
+  timeoutId = currentTimeoutId;
+  renderLoading(catalogGrid);
+
+  try {
+    items = await loadDevices(currentController.signal);
+    hasLoaded = true;
+    renderCategories();
+
+    if (items.length === 0) {
+      renderEmpty(catalogGrid, "Каталог поки не містить дистрибутивів.");
+      counter.textContent = "Знайдено: 0 з 0";
+      return;
+    }
+    update();
+  } catch (error) {
+    if (error.name === "AbortError" && !timedOut) {
+      return;
+    }
+    
+    let message;
+    if (timedOut) {
+      message = "Час очікування перевищено. Спробуйте ще раз.";
+    } else {
+      message = `Не вдалося завантажити каталог. ${error.message}`;
+    }
+    renderError(catalogGrid, message, loadCatalog);
+  } finally {
+    clearTimeout(currentTimeoutId);
+  }
 }
 
 catalogGrid.addEventListener("click", event => { //Один обробник на контейнер (делегування)
@@ -115,43 +170,4 @@ try {
   favorites = [];
 }
 
-update();
-// lab 6
-// import {
-//   filterByCategory,
-//   filterByRange,
-//   search,
-//   sortBy,
-//   getCategories,
-//   countByCategory,
-//   findById,
-//   applyFilters,
-//   getStats,
-//   filterByStability,
-// } from "./catalog.js";
-
-// console.log("Усі дистрибутиви:", items);
-
-// console.log("Фільтр за сімейством:", filterByCategory(items, "Debian"));
-
-// console.log("Фільтр за роком:", filterByRange(items, "release_year", 2000, 2010));
-
-// console.log("Пошук:", search(items, "linux"));
-
-// console.log("Сортування:", sortBy(items, "name"));
-
-// console.log("Сімейства:", getCategories(items));
-
-// console.log("Кількість за сімействами:", countByCategory(items));
-
-// console.log("Пошук за назвою:", findById(items, "Ubuntu"));
-
-// console.log("Комбіновані фільтри:", applyFilters(items, {
-//   family: "Debian",
-//   sort: "release_year",
-//   direction: "asc"
-// }));
-
-// console.log("Статистика:", getStats(items));
-
-// console.log("Фільтр за стабільністю:", filterByStability(items, "LTS"));
+loadCatalog();
