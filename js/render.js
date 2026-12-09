@@ -4,6 +4,21 @@ export function createCard(item, favorites = []) {
 
   const title = document.createElement("h3");
   title.textContent = item.name;
+  
+  const image = document.createElement("img");
+  const images = {
+    "Ubuntu": "img/Ubuntu.svg",
+    "Debian": "img/Debian.svg",
+    "Fedora": "img/Fedora.svg",
+    "Arch Linux": "img/Arch_Linux.svg",
+    "Linux Mint": "img/Linux_Mint.svg",
+    "NixOS": "img/Nix.svg"
+  };
+  image.src = images[item.name];
+  image.alt = "Логотип " + item.name;
+  image.width = 200;
+  image.height = 150;
+  image.loading = "lazy";
 
   const details = document.createElement("dl");
 
@@ -58,8 +73,8 @@ export function createCard(item, favorites = []) {
   const linkContainer = document.createElement("p");
   linkContainer.append(link);
 
-  article.append(title, details, list, favoriteButton, linkContainer);
-
+  article.append(title, image, details, list, favoriteButton, linkContainer);
+  
   return article;
 }
 
