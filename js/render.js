@@ -1,4 +1,4 @@
-export function createCard(item) {
+export function createCard(item, favorites = []) {
   const article = document.createElement("article");
   article.dataset.id = item.name;
 
@@ -43,8 +43,13 @@ export function createCard(item) {
   const favoriteButton = document.createElement("button");
   favoriteButton.type = "button";
   favoriteButton.className = "favorite-button";
-  favoriteButton.textContent = "Додати в обране";
-  favoriteButton.setAttribute("aria-pressed", "false");
+  const isFavorite = favorites.includes(item.name);
+  if (isFavorite) {
+    favoriteButton.textContent = "★ В обраному";
+  } else {
+    favoriteButton.textContent = "☆ Додати в обране";
+  }
+  favoriteButton.setAttribute("aria-pressed", String(isFavorite));
 
   const link = document.createElement("a");
   link.href = "item.html";
@@ -58,22 +63,13 @@ export function createCard(item) {
   return article;
 }
 
-export function renderCards(list, container) {
+export function renderCards(list, container, favorites = []) {
   container.replaceChildren();
 
   list.forEach(item => {
-    const card = createCard(item);
+    const card = createCard(item, favorites);
     container.append(card);
   });
-}
-
-export function renderEmpty(container, message) {
-  container.replaceChildren();
-
-  const text = document.createElement("p");
-  text.textContent = message;
-
-  container.append(text);
 }
 
 export function renderEmpty(container, message) {

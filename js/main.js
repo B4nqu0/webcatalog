@@ -81,11 +81,41 @@ function update() {
   if (list.length === 0) {
     renderEmpty(catalogGrid, "Нічого не знайдено за цим запитом");
   } else {
-    renderCards(list, catalogGrid);
+    renderCards(list, catalogGrid, favorites);
   }
   counter.textContent = `Знайдено: ${list.length} з ${items.length}`;
 }
 
+catalogGrid.addEventListener("click", event => { //Один обробник на контейнер (делегування)
+  const button = event.target.closest(".favorite-button");
+  if (!button) {
+    return;
+  }
+  const card = button.closest("article");
+  const name = card.dataset.id;
+  if (favorites.includes(name)) {
+    favorites = favorites.filter(item => item !== name);
+  } else {
+    favorites.push(name);
+  }
+
+  //Збереження стану в localStorage
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+  update();
+});
+
+let favorites = [];
+
+try {
+  const savedFavorites = localStorage.getItem("favorites");
+  if (savedFavorites) {
+    favorites = JSON.parse(savedFavorites);
+  }
+} catch {
+  favorites = [];
+}
+
+update();
 // lab 6
 // import {
 //   filterByCategory,
