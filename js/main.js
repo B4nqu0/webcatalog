@@ -10,10 +10,7 @@ import {
   findById,
   applyFilters,
   getStats,
-  filterByStability,
-  // Завдання підвищеної складності
-  sortByMultiple,
-  validateItem
+  filterByStability
 } from "./catalog.js";
 
 console.log("Усі дистрибутиви:", items);
@@ -41,10 +38,3 @@ console.log("Комбіновані фільтри:", applyFilters(items, {
 console.log("Статистика:", getStats(items));
 
 console.log("Фільтр за стабільністю:", filterByStability(items, "LTS"));
-
-// Завдання підвищеної складності
-console.log("Сортування за кількома полями:", sortByMultiple(items));
-
-items.forEach(item => {
-  console.log(item.name, validateItem(item));
-});
