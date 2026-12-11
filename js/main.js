@@ -12,6 +12,8 @@ import {
   renderError
 } from "./render.js";
 
+import { safeParse, safeText } from "./safe.js";
+
 const searchInput = document.querySelector("#search");
 const categorySelect = document.querySelector("#category");
 const sortSelect = document.querySelector("#sort");
@@ -30,8 +32,8 @@ function renderCategories() {
 
   getCategories(items).forEach(category => {
     const option = document.createElement("option");
-    option.value = category;
-    option.textContent = category;
+    option.value = safeText(category);
+    option.textContent = safeText(category);
     categorySelect.append(option);
   });
 }
@@ -158,14 +160,19 @@ catalogGrid.addEventListener("click", event => { //Один обробник н�
   update();
 });
 
-let favorites = [];
+let savedFavorites = [];
 
 try {
-  const savedFavorites = localStorage.getItem("favorites");
-  if (savedFavorites) {
-    favorites = JSON.parse(savedFavorites);
-  }
+  savedFavorites = localStorage.getItem("favorites");
 } catch {
+  savedFavorites = null;
+}
+
+favorites = safeParse(savedFavorites, []);
+
+if (Array.isArray(favorites)) {
+  favorites = favorites.filter(item => typeof item === "string");
+} else {
   favorites = [];
 }
 

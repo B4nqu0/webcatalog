@@ -1,9 +1,11 @@
+import { safeText, safeHref } from "./safe.js";
+
 export function createCard(item, favorites = []) {
   const article = document.createElement("article");
-  article.dataset.id = item.name;
+  article.dataset.id = safeText(item.name);
 
   const title = document.createElement("h3");
-  title.textContent = item.name;
+  title.textContent = safeText(item.name);
   
   const image = document.createElement("img");
   const images = {
@@ -14,8 +16,8 @@ export function createCard(item, favorites = []) {
     "Linux Mint": "img/Linux_Mint.svg",
     "NixOS": "img/Nix.svg"
   };
-  image.src = images[item.name];
-  image.alt = "Логотип " + item.name;
+  image.src = safeHref(images[item.name]);
+  image.alt = "Логотип " + safeText(item.name);
   image.width = 200;
   image.height = 150;
   image.loading = "lazy";
@@ -26,32 +28,32 @@ export function createCard(item, favorites = []) {
   dt1.textContent = "Сімейство";
 
   const dd1 = document.createElement("dd");
-  dd1.textContent = item.family;
+  dd1.textContent = safeText(item.family);
 
   const dt2 = document.createElement("dt");
   dt2.textContent = "Пакетний менеджер";
 
   const dd2 = document.createElement("dd");
-  dd2.textContent = item.package_manager;
+  dd2.textContent = safeText(item.package_manager);
 
   const dt3 = document.createElement("dt");
   dt3.textContent = "Перший випуск";
 
   const dd3 = document.createElement("dd");
-  dd3.textContent = item.release_year;
+  dd3.textContent = safeText(item.release_year);
 
   const dt4 = document.createElement("dt");
   dt4.textContent = "Робоче середовище";
 
   const dd4 = document.createElement("dd");
-  dd4.textContent = item.desktop;
+  dd4.textContent = safeText(item.desktop);
 
   details.append(dt1, dd1, dt2, dd2, dt3, dd3, dt4, dd4);
 
   const list = document.createElement("ul");
 
   const item1 = document.createElement("li");
-  item1.textContent = item.stability;
+  item1.textContent = safeText(item.stability);
 
   list.append(item1);
 
@@ -68,7 +70,7 @@ export function createCard(item, favorites = []) {
 
   const link = document.createElement("a");
   link.href = "item.html";
-  link.textContent = "Переглянути інформацію про " + item.name;
+  link.textContent = "Переглянути інформацію про " + safeText(item.name);
 
   const linkContainer = document.createElement("p");
   linkContainer.append(link);
@@ -93,7 +95,7 @@ export function renderEmpty(container, message) {
   container.setAttribute("aria-busy", "false");
   
   const text = document.createElement("p");
-  text.textContent = message;
+  text.textContent = safeText(message);
 
   container.append(text);
 }
@@ -104,7 +106,7 @@ export function renderError(container, message, onRetry) {
 
   const text = document.createElement("p");
   text.setAttribute("role", "alert");
-  text.textContent = message;
+  text.textContent = safeText(message);
 
   const button = document.createElement("button");
   button.type = "button";
