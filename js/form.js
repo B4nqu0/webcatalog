@@ -1,5 +1,6 @@
 import { items } from "./data.js";
 import { renderCards } from "./render.js";
+import { validateForm as validateFormData } from "./validate.js";
 
 const form = document.querySelector("form");
 const catalogGrid = document.querySelector("#catalog-grid");
@@ -10,9 +11,9 @@ form.addEventListener("submit", event => {
   clearErrors();
   const formData = new FormData(form);
 
-  const errors = validateForm(formData);
+  const errors = validateFormData(formData);
   showErrors(errors);
-  if (Object.keys(errors).length > 0) {
+  if (errors.length > 0) {
     return;
   };
   const name = formData.get("name");
@@ -35,36 +36,9 @@ form.addEventListener("submit", event => {
   successMessage.textContent = "Дистрибутив успішно додано!";
 });
 
-
-function validateForm(formData) {
-  const errors = {};
-  if (!formData.get("name").trim()) {
-    errors.name = "Введіть назву дистрибутива";
-  }
-  if (!formData.get("family")) {
-    errors.family = "Оберіть сімейство";
-  }
-  if (!formData.get("package_manager").trim()) {
-    errors.package_manager = "Введіть пакетний менеджер";
-  }
-  const year = Number(formData.get("release_year"));
-  if (!formData.get("release_year") || year < 1991 || year > 2100) {
-    errors.release_year = "Введіть правильний рік";
-  }
-  if (!formData.get("desktop").trim()) {
-    errors.desktop = "Введіть робоче середовище";
-  }
-  if (!formData.get("stability")) {
-    errors.stability = "Оберіть тип релізу";
-  }
-  if (!formData.get("description").trim()) {
-    errors.description = "Введіть опис дистрибутива";
-  }
-  return errors;
-}
-
 function showErrors(errors) {
-  for (const field in errors) {
+  errors.forEach(errorItem => {
+    const field = errorItem.field;
     const error = document.querySelector(`#${field}-error`);
 
     if (field === "stability") {
@@ -76,10 +50,10 @@ function showErrors(errors) {
       input.classList.add("invalid");
       input.setAttribute("aria-invalid", "true");
     }
-
-    error.textContent = errors[field];
-  }
+    error.textContent = errorItem.message;
+  });
 }
+
 
 function clearErrors() {
   const errorMessages = form.querySelectorAll("[id$='-error']");
