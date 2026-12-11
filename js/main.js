@@ -38,12 +38,72 @@ function renderCategories() {
   });
 }
 
+function restoreFilters() {
+  searchInput.value = state.query;
+  sortSelect.value = state.sort;
+  directionSelect.value = state.direction;
+  const categories = getCategories(items);
+  if (state.family !== "") {
+    if (categories.includes(state.family) === false) {
+      state.family = "";
+    }
+  }
+  categorySelect.value = state.family;
+}
+
 let state = {
   family: "",
   query: "",
   sort: "name",
   direction: "asc"
 };
+
+function saveFilters() {
+  try {
+    localStorage.setItem("filters", JSON.stringify(state));
+  } catch {
+    console.log("Не вдалося зберегти налаштування фільтрів");
+  }
+}
+
+function loadSavedFilters() {
+  let savedFilters = null;
+
+  try {
+    savedFilters = localStorage.getItem("filters");
+  } catch {
+    savedFilters = null;
+  }
+
+  savedFilters = safeParse(savedFilters, {});
+
+  if (savedFilters !== null) {
+    if (typeof savedFilters === "object") {
+      if (Array.isArray(savedFilters) === false) {
+        if (typeof savedFilters.family === "string") {
+          state.family = savedFilters.family;
+        }
+
+        if (typeof savedFilters.query === "string") {
+          state.query = savedFilters.query;
+        }
+
+        if (savedFilters.sort === "name") {
+          state.sort = savedFilters.sort;
+        }
+        if (savedFilters.sort === "release_year") {
+          state.sort = savedFilters.sort;
+        }
+        if (savedFilters.direction === "asc") {
+          state.direction = savedFilters.direction;
+        }
+        if (savedFilters.direction === "desc") {
+          state.direction = savedFilters.direction;
+        }
+      }
+    }
+  }
+}
 
 let searchTimer;
 
@@ -52,22 +112,26 @@ searchInput.addEventListener("input", () => {
 
   searchTimer = setTimeout(() => {
     state.query = searchInput.value;
+    saveFilters();
     update();
   }, 300);
 });
 
 categorySelect.addEventListener("change", () => {
   state.family = categorySelect.value;
+  saveFilters();
   update();
 });
 
 sortSelect.addEventListener("change", () => {
   state.sort = sortSelect.value;
+  saveFilters();
   update();
 });
 
 directionSelect.addEventListener("change", () => {
   state.direction = directionSelect.value;
+  saveFilters();
   update();
 });
 
@@ -83,7 +147,7 @@ resetButton.addEventListener("click", () => {
     sort: "name",
     direction: "asc"
   };
-
+  saveFilters();
   update();
 });
 
@@ -119,6 +183,8 @@ async function loadCatalog() {
     items = await loadDevices(currentController.signal);
     hasLoaded = true;
     renderCategories();
+    loadSavedFilters();
+    restoreFilters();
     if (items.length === 0) {
       renderEmpty(catalogGrid, "Каталог поки не містить дистрибутивів.");
       counter.textContent = "Знайдено: 0 з 0";
@@ -156,10 +222,15 @@ catalogGrid.addEventListener("click", event => { //Один обробник н�
   }
 
   //Збереження стану в localStorage
-  localStorage.setItem("favorites", JSON.stringify(favorites));
+  try {
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+  } catch {
+    console.log("Не вдалося зберегти обране");
+  }
   update();
 });
 
+let favorites = [];
 let savedFavorites = [];
 
 try {
